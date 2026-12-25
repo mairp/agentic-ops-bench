@@ -1,0 +1,23 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: JSON parses
+        run: for f in $(git ls-files "*.json"); do python3 -m json.tool "$f" > /dev/null; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python compiles
+        run: python -m py_compile $(git ls-files "*.py")
+      - name: Harness and report start
+        run: |
+          python run_bench.py --help > /dev/null
+          python report_bench.py --help > /dev/null
